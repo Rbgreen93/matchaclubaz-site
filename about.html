@@ -39,6 +39,36 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div class="announce"><a href="store.html">Free shipping on orders over $40<span class="announce-extra"> · Shop ceremonial matcha</span> →</a></div>
+  <script>
+    (function () {
+      var banner = document.querySelector('.announce');
+      var link = banner && banner.querySelector('a');
+      if (!link) return;
+      var end = Date.parse('2027-01-11T00:00:00-07:00');
+      var original = link.innerHTML;
+      var active = false;
+      var timer;
+      function update() {
+        clearTimeout(timer);
+        var now = Date.now();
+        if (now < end) {
+          if (!active) {
+            link.innerHTML = '<strong>New Year sale:</strong> 15% off online orders with code <strong class="announce-code">NEWYEAR15</strong> through Sunday, January 10. Free shipping over $40. →';
+            banner.classList.add('announce-sale');
+            active = true;
+          }
+          timer = setTimeout(update, Math.min(end - now, 2147483647));
+        } else if (active) {
+          link.innerHTML = original;
+          banner.classList.remove('announce-sale');
+          active = false;
+        }
+      }
+      update();
+      window.addEventListener('pageshow', update);
+      document.addEventListener('visibilitychange', update);
+    })();
+  </script>
   <header class="site-header">
     <nav class="container nav" aria-label="Main">
       <a class="brand" href="index.html"><img src="logo.webp" alt="Matcha Club AZ logo" width="48" height="48"><span>Matcha Club AZ</span></a>
