@@ -198,6 +198,8 @@ fieldset.field legend { margin-bottom: 6px; }
 .radios span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--cream); }
 .radios input:checked + span { background: var(--green); border-color: var(--green); color: var(--cream); }
 .radios input:focus-visible + span { outline: 3px solid #7FA06F; outline-offset: 2px; }
+.field[hidden] { display: none; }
+.service-choice .radios label { max-width: 100%; }
 .form-submit { margin-top: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .form-submit small { color: var(--muted); font-size: .85rem; }
 .form-status { margin-top: 24px; padding: 20px; border-radius: 16px; background: var(--sage); }

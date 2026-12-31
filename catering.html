@@ -140,8 +140,8 @@
           <h2 id="drop-off-title">Prefer drop-off?</h2>
         </div>
         <div>
-          <p class="lead">For larger events, we can also deliver prepackaged 12 oz chilled matcha bottles — no setup needed. Reach out and we'll put together a quote.</p>
-          <div class="actions" style="margin-top: 26px;"><a class="btn" href="#quote">Request a Catering Quote</a></div>
+          <p class="lead">We can also deliver prepackaged 12 oz chilled matcha bottles — no setup needed. Reach out and we'll put together a quote.</p>
+          <div class="actions" style="margin-top: 26px;"><a class="btn" id="drop-off-quote" href="#quote">Request a Catering Quote</a></div>
         </div>
       </div>
     </section>
@@ -158,12 +158,14 @@
         <div class="form-card">
           <form id="quote-form" action="mailto:matchaclub.az@gmail.com" method="post" enctype="text/plain">
             <div class="form-grid">
+            <fieldset class="field full service-choice"><legend>Catering Service</legend><div class="radios"><label><input id="service-mobile" type="radio" name="Service Type" value="Mobile matcha bar" checked required><span>Mobile matcha bar</span></label><label><input id="service-dropoff" type="radio" name="Service Type" value="Drop-off chilled matcha bottles"><span>Drop-off chilled matcha bottles</span></label></div></fieldset>
             <div class="field"><label for="name">Name</label><input id="name" name="Name" type="text" autocomplete="name" required></div>
             <div class="field"><label for="email">Email</label><input id="email" name="Email" type="email" autocomplete="email" required></div>
             <div class="field"><label for="phone">Phone</label><input id="phone" name="Phone" type="tel" autocomplete="tel" required></div>
             <div class="field"><label for="date">Event Date</label><input id="date" name="Event Date" type="date" required></div>
-            <div class="field"><label for="start">Start Time</label><input id="start" name="Start Time" type="time" required></div>
-            <div class="field"><label for="end">End Time</label><input id="end" name="End Time" type="time" required></div>
+            <div class="field" id="start-field"><label for="start">Start Time</label><input id="start" name="Start Time" type="time" required></div>
+            <div class="field" id="end-field"><label for="end">End Time</label><input id="end" name="End Time" type="time" required></div>
+            <div class="field full" id="delivery-field" hidden><label for="delivery">Delivery Time <span class="opt">(optional)</span></label><input id="delivery" name="Delivery Time" type="time" disabled></div>
             <div class="field"><label for="guests">Estimated Guest Count</label><input id="guests" name="Estimated Guest Count" type="number" min="1" inputmode="numeric" required></div>
             <div class="field"><label for="type">Event Type</label><select id="type" name="Event Type" required><option value="">Select an event type</option><option>Wedding</option><option>Bridal Shower</option><option>Baby Shower</option><option>Corporate / Office Event</option><option>Fitness / Wellness Studio</option><option>Private Party</option><option>Other</option></select></div>
             <div class="field full"><label for="venue">Venue Name &amp; City</label><input id="venue" name="Venue Name &amp; City" type="text" placeholder="e.g. Venue name, Gilbert" required></div>
@@ -236,6 +238,30 @@
       var now = new Date();
       dateInput.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
+      var dropoffInput = document.getElementById('service-dropoff');
+      function updateService() {
+        var dropoff = dropoffInput.checked;
+        ['start', 'end'].forEach(function (id) {
+          var input = document.getElementById(id);
+          input.required = !dropoff;
+          input.disabled = dropoff;
+          document.getElementById(id + '-field').hidden = dropoff;
+        });
+        document.getElementById('delivery').disabled = !dropoff;
+        document.getElementById('delivery-field').hidden = !dropoff;
+      }
+      form.addEventListener('change', function (e) {
+        if (e.target.name === 'Service Type') updateService();
+      });
+      document.getElementById('drop-off-quote').addEventListener('click', function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        dropoffInput.checked = true;
+        updateService();
+      });
+      form.addEventListener('reset', function () { setTimeout(updateService, 0); });
+      window.addEventListener('pageshow', updateService);
+      updateService();
+
       function fmtDate(v) {
         if (!v) return '';
         var p = v.split('-');
@@ -250,8 +276,12 @@
         var data = {};
         new FormData(form).forEach(function (v, k) { if (k !== '_gotcha') data[k] = String(v).trim(); });
         data['Event Date'] = fmtDate(data['Event Date']);
-        data['Start Time'] = fmtTime(data['Start Time']);
-        data['End Time'] = fmtTime(data['End Time']);
+        if (dropoffInput.checked) {
+          data['Delivery Time'] = fmtTime(data['Delivery Time']) || 'Not specified';
+        } else {
+          data['Start Time'] = fmtTime(data['Start Time']);
+          data['End Time'] = fmtTime(data['End Time']);
+        }
         if (!data['Notes']) data['Notes'] = '—';
         return data;
       }
